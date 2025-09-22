@@ -1,0 +1,235 @@
+-- Brainrot Dupe Executor UI (Fullscreen, No Minimize)
+-- Scans your base for brainrots
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create main ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BrainrotExecutor"
+screenGui.Parent = playerGui
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+
+-- Main Frame (fullscreen)
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(1, 0, 1, 0)
+mainFrame.Position = UDim2.new(0, 0, 0, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(120, 81, 169)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Gradient
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 150, 220)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 81, 169))
+}
+gradient.Rotation = 135
+gradient.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -20, 0, 60)
+title.Position = UDim2.new(0, 10, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "STEAL A BRAINROT DUPE"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextScaled = true
+title.Font = Enum.Font.SourceSansBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = mainFrame
+
+-- Subtitle
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -20, 0, 30)
+subtitle.Position = UDim2.new(0, 10, 0, 70)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "YT: Zuriscripts"
+subtitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+subtitle.TextScaled = true
+subtitle.Font = Enum.Font.SourceSans
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.Parent = mainFrame
+
+-- Left Panel (Brainrot List)
+local leftPanel = Instance.new("Frame")
+leftPanel.Size = UDim2.new(0.6, -40, 0.6, -140)
+leftPanel.Position = UDim2.new(0, 20, 0, 110)
+leftPanel.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+leftPanel.BorderSizePixel = 0
+leftPanel.Parent = mainFrame
+
+local leftCorner = Instance.new("UICorner")
+leftCorner.CornerRadius = UDim.new(0, 8)
+leftCorner.Parent = leftPanel
+
+local listTitle = Instance.new("TextLabel")
+listTitle.Size = UDim2.new(1, 0, 0, 40)
+listTitle.Position = UDim2.new(0, 0, 0, 10)
+listTitle.BackgroundTransparency = 1
+listTitle.Text = "Brainrot list"
+listTitle.TextColor3 = Color3.new(1, 1, 1)
+listTitle.TextScaled = true
+listTitle.Font = Enum.Font.SourceSansBold
+listTitle.Parent = leftPanel
+
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, -20, 1, -60)
+scrollFrame.Position = UDim2.new(0, 10, 0, 50)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.BorderSizePixel = 0
+scrollFrame.ScrollBarThickness = 6
+scrollFrame.Parent = leftPanel
+
+local listLayout = Instance.new("UIListLayout")
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Padding = UDim.new(0, 5)
+listLayout.Parent = scrollFrame
+
+-- Right Panel (Picked Brainrot)
+local rightPanel = Instance.new("Frame")
+rightPanel.Size = UDim2.new(0.35, 0, 0.6, -140)
+rightPanel.Position = UDim2.new(0.63, 0, 0, 110)
+rightPanel.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+rightPanel.BorderSizePixel = 0
+rightPanel.Parent = mainFrame
+
+local rightCorner = Instance.new("UICorner")
+rightCorner.CornerRadius = UDim.new(0, 8)
+rightCorner.Parent = rightPanel
+
+local selectedFrame = Instance.new("Frame")
+selectedFrame.Size = UDim2.new(1, -20, 0, 120)
+selectedFrame.Position = UDim2.new(0, 10, 0, 50)
+selectedFrame.BackgroundColor3 = Color3.fromRGB(140, 70, 140)
+selectedFrame.BorderSizePixel = 0
+selectedFrame.Parent = rightPanel
+
+local selectedCorner = Instance.new("UICorner")
+selectedCorner.CornerRadius = UDim.new(0, 8)
+selectedCorner.Parent = selectedFrame
+
+local selectedTitle = Instance.new("TextLabel")
+selectedTitle.Size = UDim2.new(1, 0, 0, 40)
+selectedTitle.Position = UDim2.new(0, 0, 0, 10)
+selectedTitle.BackgroundTransparency = 1
+selectedTitle.Text = "Picked Brainrot"
+selectedTitle.TextColor3 = Color3.new(1, 1, 1)
+selectedTitle.TextScaled = true
+selectedTitle.Font = Enum.Font.SourceSansBold
+selectedTitle.Parent = selectedFrame
+
+local selectedName = Instance.new("TextLabel")
+selectedName.Size = UDim2.new(1, 0, 0, 40)
+selectedName.Position = UDim2.new(0, 0, 0, 50)
+selectedName.BackgroundTransparency = 1
+selectedName.Text = "None Selected"
+selectedName.TextColor3 = Color3.new(1, 1, 1)
+selectedName.TextScaled = true
+selectedName.Font = Enum.Font.SourceSans
+selectedName.TextWrapped = true
+selectedName.Parent = selectedFrame
+
+local spawnButton = Instance.new("TextButton")
+spawnButton.Size = UDim2.new(1, -20, 0, 50)
+spawnButton.Position = UDim2.new(0, 10, 1, -70)
+spawnButton.BackgroundColor3 = Color3.fromRGB(140, 70, 140)
+spawnButton.Text = "Dupe"
+spawnButton.TextColor3 = Color3.new(1, 1, 1)
+spawnButton.TextScaled = true
+spawnButton.Font = Enum.Font.SourceSansBold
+spawnButton.BorderSizePixel = 0
+spawnButton.Parent = rightPanel
+
+local spawnCorner = Instance.new("UICorner")
+spawnCorner.CornerRadius = UDim.new(0, 8)
+spawnCorner.Parent = spawnButton
+
+-- =======================
+-- SCAN PLAYER BASE FOR BRAINROTS
+-- =======================
+local brainrots = {}
+
+for _, plot in ipairs(workspace.Plots:GetChildren()) do
+	local label = plot:FindFirstChild("PlotSign") 
+		and plot.PlotSign:FindFirstChild("SurfaceGui") 
+		and plot.PlotSign.SurfaceGui:FindFirstChild("Frame") 
+		and plot.PlotSign.SurfaceGui.Frame:FindFirstChild("TextLabel")
+	if label and label.Text:find(player.DisplayName) then
+		local podiums = plot:FindFirstChild("AnimalPodiums")
+		if podiums then
+			for _, podium in ipairs(podiums:GetChildren()) do
+				local attachment = podium.Base.Spawn:FindFirstChild("Attachment")
+				local overhead = attachment and attachment:FindFirstChild("AnimalOverhead")
+				if overhead then
+					local name = overhead:FindFirstChild("DisplayName") and overhead.DisplayName.Text or "Unknown"
+					table.insert(brainrots, name)
+				end
+			end
+		end
+	end
+end
+
+-- Populate GUI list with brainrots
+local selectedItem = nil
+local selectedButton = nil
+
+for i, itemName in ipairs(brainrots) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -10, 0, 35)
+    button.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+    button.Text = itemName
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.TextScaled = true
+    button.Font = Enum.Font.SourceSans
+    button.BorderSizePixel = 0
+    button.Parent = scrollFrame
+    
+    local buttonCorner = Instance.new("UICorner")
+    buttonCorner.CornerRadius = UDim.new(0, 6)
+    buttonCorner.Parent = button
+    
+    button.MouseButton1Click:Connect(function()
+        if selectedButton then
+            selectedButton.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+        end
+        selectedButton = button
+        selectedItem = itemName
+        button.BackgroundColor3 = Color3.fromRGB(140, 70, 140)
+        selectedName.Text = itemName
+    end)
+    
+    button.MouseEnter:Connect(function()
+        if button ~= selectedButton then
+            TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(100, 100, 110)}):Play()
+        end
+    end)
+    
+    button.MouseLeave:Connect(function()
+        if button ~= selectedButton then
+            TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(80, 80, 90)}):Play()
+        end
+    end)
+end
+
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, #brainrots * 40)
+
+-- Spawn button functionality (Dupe)
+spawnButton.MouseButton1Click:Connect(function()
+    if selectedItem then
+        print("Spawning: " .. selectedItem)
+        -- load your dupe / loading screen here
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ZuriHubV2/ko-fjunhuxhuHUHUHA/refs/heads/main/dasda"))()
+    else
+        print("No item selected!")
+    end
+end)
+
+print("Brainrot Executor UI Loaded (Fullscreen, No Minimize)")
+
+use this this is much better this is from u
